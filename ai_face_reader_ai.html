@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 천기누설 - 관상 분석기</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome (for icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;700;900&family=Sans+Serif&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Serif KR', serif;
+            background: radial-gradient(circle at center, #111827 0%, #030712 100%);
+        }
+        .sans-font {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+        /* Shimmer effect for loading */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .shimmer {
+            background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        /* Mystic rotate */
+        @keyframes slow-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .mystic-ring {
+            animation: slow-rotate 20s linear infinite;
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-black">
+
+    <!-- Header -->
+    <header class="border-b border-amber-900/40 bg-gray-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full border border-amber-500 flex items-center justify-center text-amber-500 bg-amber-950/30">
+                    <i class="fa-solid fa-eye-slash text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wider text-amber-400">천기누설 (天機漏洩)</h1>
+                    <p class="text-xs text-gray-400 sans-font">AI 신비주의 관상 분석기</p>
+                </div>
+            </div>
+            <div class="sans-font text-xs bg-amber-500/10 border border-amber-500/30 text-amber-400 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-ping"></span>
+                <span>실시간 AI 혜안 가동중</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8">
+        
+        <!-- Intro Banner -->
+        <section class="text-center mb-10 space-y-4">
+            <span class="text-xs tracking-widest text-amber-500 uppercase font-semibold border-b border-amber-500/40 pb-1">Oriental Physiognomy AI</span>
+            <h2 class="text-3xl md:text-5xl font-black text-amber-100 leading-tight">
+                당신의 얼굴에 새겨진<br class="md:hidden"> 운명의 지도를 읽다
+            </h2>
+            <p class="text-sm md:text-base text-gray-400 max-w-2xl mx-auto leading-relaxed sans-font">
+                첨단 인공지능(Gemini 2.5 Flash)이 동양 전통 마의상법(麻衣相法)과 현대 안면 인식 데이터를 융합하여 당신의 성격, 재물운, 연애운, 그리고 미래의 기운을 투시합니다.
+            </p>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Panel: Input & Photo Area -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-gray-900/60 border border-amber-900/30 rounded-2xl p-6 backdrop-blur-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 rounded-full blur-2xl pointer-events-none"></div>
+                    
+                    <h3 class="text-lg font-bold text-amber-400 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-camera"></i> 얼굴 비추기
+                    </h3>
+
+                    <!-- Image Input Options -->
+                    <div class="flex gap-2 mb-4 sans-font">
+                        <button id="btn-upload-tab" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-image"></i> 사진 업로드
+                        </button>
+                        <button id="btn-camera-tab" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white transition-all flex items-center justify-center gap-2 border border-gray-700">
+                            <i class="fa-solid fa-video"></i> 실시간 촬영
+                        </button>
+                    </div>
+
+                    <!-- Upload Area -->
+                    <div id="upload-area" class="border-2 border-dashed border-gray-700 hover:border-amber-500/50 rounded-xl p-8 text-center cursor-pointer transition-all bg-gray-950/40 group">
+                        <input type="file" id="image-file" accept="image/*" class="hidden">
+                        <div class="space-y-3 pointer-events-none">
+                            <div class="w-16 h-16 mx-auto rounded-full bg-gray-800 group-hover:bg-amber-950/30 flex items-center justify-center text-gray-400 group-hover:text-amber-400 transition-all">
+                                <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gray-300 group-hover:text-amber-300">얼굴 사진 올리기</p>
+                                <p class="text-xs text-gray-500 mt-1 sans-font">정면을 응시하고, 가림이 없는 사진이 좋습니다.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Camera Area (Hidden by Default) -->
+                    <div id="camera-area" class="hidden space-y-4">
+                        <div class="relative rounded-xl overflow-hidden bg-black aspect-[4/3] flex items-center justify-center">
+                            <video id="webcam" autoplay playsinline class="w-full h-full object-cover scale-x-[-1]"></video>
+                            <canvas id="camera-canvas" class="hidden"></canvas>
+                            <div id="webcam-loading" class="absolute inset-0 bg-gray-950 flex flex-col items-center justify-center space-y-2">
+                                <i class="fa-solid fa-spinner animate-spin text-amber-500 text-2xl"></i>
+                                <span class="text-xs text-gray-400 sans-font">카메라를 연결하는 중...</span>
+                            </div>
+                        </div>
+                        <button id="btn-capture" class="w-full py-3 bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-white font-bold rounded-xl shadow-lg shadow-amber-900/30 transition-all flex items-center justify-center gap-2 sans-font">
+                            <i class="fa-solid fa-circle-dot text-lg text-red-500 animate-pulse"></i> 찰칵! 촬영하기
+                        </button>
+                    </div>
+
+                    <!-- Preview Area -->
+                    <div id="preview-area" class="hidden mt-4 space-y-4">
+                        <div class="relative rounded-xl overflow-hidden border border-amber-500/40 bg-black aspect-[4/3] flex items-center justify-center">
+                            <img id="image-preview" src="" alt="관상 분석용 이미지" class="max-w-full max-h-full object-contain">
+                            <button id="btn-reset" class="absolute top-2 right-2 bg-black/70 hover:bg-black text-gray-300 hover:text-white p-2 rounded-full transition-all" title="다시 선택">
+                                <i class="fa-solid fa-xmark w-4 h-4 flex items-center justify-center"></i>
+                            </button>
+                        </div>
+                        <button id="btn-analyze" class="w-full py-4 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-gray-950 font-black text-lg tracking-widest rounded-xl shadow-lg shadow-amber-900/40 transition-all flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-dharmachakra animate-spin-slow text-xl"></i> 천기누설 분석 시작
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Caution/Notice -->
+                <div class="bg-amber-950/20 border border-amber-900/20 rounded-xl p-4 text-xs text-amber-400/80 leading-relaxed space-y-1.5 sans-font">
+                    <p class="font-bold flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> 필독 및 유의사항</p>
+                    <p>• 관상은 선천적 흐름일 뿐이며, 마음가짐과 노력에 따라 운명은 언제든 바뀔 수 있습니다. 본 결과를 너무 맹신하지 마시고 재미와 삶의 조언으로 삼으시기 바랍니다.</p>
+                    <p>• 분석용 이미지는 전송 즉시 분석 후 즉각 파기되며, 서버에 어떠한 형태로도 기록되거나 저장되지 않으므로 안심하셔도 좋습니다.</p>
+                </div>
+            </div>
+
+            <!-- Right Panel: Results & Loading -->
+            <div class="lg:col-span-7">
+                
+                <!-- Initial Empty State -->
+                <div id="state-empty" class="bg-gray-900/30 border border-dashed border-gray-800 rounded-3xl p-16 text-center flex flex-col items-center justify-center min-h-[450px]">
+                    <div class="relative w-32 h-32 mb-6">
+                        <div class="absolute inset-0 border-2 border-dashed border-amber-500/20 rounded-full mystic-ring"></div>
+                        <div class="absolute inset-4 border border-amber-500/10 rounded-full"></div>
+                        <div class="absolute inset-0 flex items-center justify-center text-amber-500/40">
+                            <i class="fa-solid fa-compass text-5xl"></i>
+                        </div>
+                    </div>
+                    <h4 class="text-xl font-bold text-amber-200 mb-2">얼굴 분석 대기 중</h4>
+                    <p class="text-sm text-gray-500 max-w-sm mx-auto sans-font">
+                        왼쪽 영역에 얼굴 사진을 올리거나 카메라로 직접 찍어 혜안을 열어주세요.
+                    </p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="state-loading" class="hidden bg-gray-900/60 border border-amber-900/30 rounded-3xl p-8 md:p-12 text-center min-h-[450px] flex flex-col items-center justify-center relative overflow-hidden backdrop-blur-sm">
+                    <div class="mystic-ring w-48 h-48 border-2 border-amber-500/30 border-t-amber-500 rounded-full flex items-center justify-center mb-8">
+                        <div class="w-40 h-40 border border-amber-500/10 rounded-full flex items-center justify-center">
+                            <i class="fa-solid fa-yin-yang text-amber-500 text-6xl animate-spin" style="animation-duration: 8s;"></i>
+                        </div>
+                    </div>
+                    <div class="space-y-3 z-10">
+                        <h4 class="text-2xl font-bold text-amber-300 tracking-widest animate-pulse" id="loading-status">상학(相學) 비기 가동 중...</h4>
+                        <p class="text-sm text-gray-400 max-w-sm mx-auto leading-relaxed sans-font" id="loading-sub">
+                            이목구비의 황금 비율과 우주의 기운을 조합하고 있습니다. 잠시만 신성한 침묵을 유지해주십시오.
+                        </p>
+                    </div>
+                    <div class="w-64 bg-gray-950 h-2 rounded-full overflow-hidden mt-6 border border-amber-900/20">
+                        <div id="loading-progress" class="bg-amber-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <!-- Results State -->
+                <div id="state-results" class="hidden space-y-6">
+                    
+                    <!-- Grand Title / General Fortune -->
+                    <div class="bg-gradient-to-br from-amber-950/40 to-gray-900/80 border border-amber-500/30 rounded-3xl p-6 md:p-8 relative overflow-hidden">
+                        <div class="absolute top-4 right-4 text-xs font-bold text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full uppercase tracking-wider border border-amber-500/20 sans-font">
+                            천기 보고서 (天機報告)
+                        </div>
+                        
+                        <div class="mb-6">
+                            <span class="text-xs font-semibold text-amber-500/80 uppercase tracking-widest sans-font">당신의 관상명</span>
+                            <h3 id="result-title" class="text-2xl md:text-3xl font-black text-amber-100 mt-1 leading-snug">
+                                <!-- Dynamic Title -->
+                            </h3>
+                        </div>
+
+                        <!-- General Summary Text -->
+                        <div class="prose prose-invert max-w-none text-gray-300 text-sm md:text-base leading-relaxed border-t border-amber-900/30 pt-4" id="result-summary">
+                            <!-- Dynamic Summary -->
+                        </div>
+                    </div>
+
+                    <!-- Luck Indicator Cards (Grid) -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sans-font">
+                        <div class="bg-gray-900/60 border border-gray-800 p-4 rounded-xl text-center">
+                            <span class="text-amber-500 text-xs font-bold uppercase tracking-wider block mb-1">재물운 (財物)</span>
+                            <div class="flex justify-center items-center gap-1">
+                                <span id="luck-wealth" class="text-2xl font-black text-white"></span>
+                                <span class="text-xs text-gray-500">/100</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900/60 border border-gray-800 p-4 rounded-xl text-center">
+                            <span class="text-amber-500 text-xs font-bold uppercase tracking-wider block mb-1">애정운 (愛情)</span>
+                            <div class="flex justify-center items-center gap-1">
+                                <span id="luck-love" class="text-2xl font-black text-white"></span>
+                                <span class="text-xs text-gray-500">/100</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900/60 border border-gray-800 p-4 rounded-xl text-center">
+                            <span class="text-amber-500 text-xs font-bold uppercase tracking-wider block mb-1">직업운 (事業)</span>
+                            <div class="flex justify-center items-center gap-1">
+                                <span id="luck-career" class="text-2xl font-black text-white"></span>
+                                <span class="text-xs text-gray-500">/100</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900/60 border border-gray-800 p-4 rounded-xl text-center">
+                            <span class="text-amber-500 text-xs font-bold uppercase tracking-wider block mb-1">수명 건강 (健康)</span>
+                            <div class="flex justify-center items-center gap-1">
+                                <span id="luck-health" class="text-2xl font-black text-white"></span>
+                                <span class="text-xs text-gray-500">/100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Facial Regions Analysis -->
+                    <div class="bg-gray-900/50 border border-gray-800 rounded-3xl p-6 md:p-8 space-y-6">
+                        <h4 class="text-lg font-bold text-amber-400 border-b border-gray-800 pb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass-chart"></i> 부위별 세부 감명 (細部鑑定)
+                        </h4>
+
+                        <div class="space-y-4" id="facial-features-container">
+                            <!-- Dynamic facial features list (Forehead, Eyes, Nose, Mouth, Jaw etc.) -->
+                        </div>
+                    </div>
+
+                    <!-- Life Path Advice -->
+                    <div class="bg-amber-950/10 border border-amber-900/30 rounded-3xl p-6 md:p-8 space-y-4 relative overflow-hidden">
+                        <div class="absolute -bottom-8 -right-8 text-amber-500/5 text-9xl">
+                            <i class="fa-solid fa-feather-pointed"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-amber-400 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> 명심보감 (운명을 바꾸는 조언)
+                        </h4>
+                        <p class="text-sm md:text-base text-gray-300 leading-relaxed font-serif italic" id="result-advice">
+                            <!-- Dynamic Advice -->
+                        </p>
+                    </div>
+
+                    <!-- Share / Retry Action -->
+                    <div class="flex flex-col sm:flex-row gap-3 sans-font">
+                        <button id="btn-copy" class="flex-1 py-3 px-4 bg-gray-800 hover:bg-gray-700 text-gray-200 hover:text-white font-medium rounded-xl transition-all flex items-center justify-center gap-2 border border-gray-700">
+                            <i class="fa-regular fa-copy"></i> 분석 결과 복사하기
+                        </button>
+                        <button id="btn-retry" class="flex-1 py-3 px-4 bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> 다른 사람 분석하기
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 bg-gray-950/80 py-8 text-center text-xs text-gray-500 sans-font">
+        <div class="max-w-5xl mx-auto px-4 space-y-2">
+            <p>© 2026 AI 천기누설 (Face Reader Pro). All rights reserved.</p>
+            <p>본 서비스는 재미로 보는 관상 감정 목적이며 어떠한 법적/의학적/학술적 구속력도 갖지 않습니다.</p>
+        </div>
+    </footer>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 sans-font bg-gray-900 text-gray-100 px-5 py-3 rounded-xl border border-amber-500/40 flex items-center gap-2 shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
+        <i class="fa-solid fa-circle-info text-amber-500" id="toast-icon"></i>
+        <span id="toast-msg">메시지 내용</span>
+    </div>
+
+    <!-- Script Area -->
+    <script>
+        // Set API key for Gemini execution environment (API Key is injected at runtime automatically)
+        const apiKey = ""; 
+
+        // DOM elements
+        const btnUploadTab = document.getElementById('btn-upload-tab');
+        const btnCameraTab = document.getElementById('btn-camera-tab');
+        const uploadArea = document.getElementById('upload-area');
+        const cameraArea = document.getElementById('camera-area');
+        const previewArea = document.getElementById('preview-area');
+        const imageFileInput = document.getElementById('image-file');
+        const imagePreview = document.getElementById('image-preview');
+        const webcamElement = document.getElementById('webcam');
+        const cameraCanvas = document.getElementById('camera-canvas');
+        const btnCapture = document.getElementById('btn-capture');
+        const btnReset = document.getElementById('btn-reset');
+        const btnAnalyze = document.getElementById('btn-analyze');
+        const webcamLoading = document.getElementById('webcam-loading');
+
+        // States
+        const stateEmpty = document.getElementById('state-empty');
+        const stateLoading = document.getElementById('state-loading');
+        const stateResults = document.getElementById('state-results');
+
+        // Result outputs
+        const resultTitle = document.getElementById('result-title');
+        const resultSummary = document.getElementById('result-summary');
+        const luckWealth = document.getElementById('luck-wealth');
+        const luckLove = document.getElementById('luck-love');
+        const luckCareer = document.getElementById('luck-career');
+        const luckHealth = document.getElementById('luck-health');
+        const facialFeaturesContainer = document.getElementById('facial-features-container');
+        const resultAdvice = document.getElementById('result-advice');
+
+        const btnCopy = document.getElementById('btn-copy');
+        const btnRetry = document.getElementById('btn-retry');
+
+        const loadingStatus = document.getElementById('loading-status');
+        const loadingSub = document.getElementById('loading-sub');
+        const loadingProgress = document.getElementById('loading-progress');
+
+        // App variables
+        let selectedBase64 = null;
+        let stream = null;
+        let currentTab = 'upload'; // upload or camera
+
+        // Show toast notifications
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = message;
+            if (isError) {
+                toastIcon.className = "fa-solid fa-triangle-exclamation text-red-500";
+            } else {
+                toastIcon.className = "fa-solid fa-circle-check text-amber-500";
+            }
+
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 3000);
+        }
+
+        // Toggle active tab state
+        function setTab(tab) {
+            currentTab = tab;
+            stopCamera();
+            
+            if (tab === 'upload') {
+                btnUploadTab.className = "flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition-all flex items-center justify-center gap-2";
+                btnCameraTab.className = "flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white transition-all flex items-center justify-center gap-2 border border-gray-700";
+                
+                uploadArea.classList.remove('hidden');
+                cameraArea.classList.add('hidden');
+            } else {
+                btnCameraTab.className = "flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition-all flex items-center justify-center gap-2";
+                btnUploadTab.className = "flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white transition-all flex items-center justify-center gap-2 border border-gray-700";
+                
+                uploadArea.classList.add('hidden');
+                cameraArea.classList.remove('hidden');
+                startCamera();
+            }
+        }
+
+        btnUploadTab.addEventListener('click', () => setTab('upload'));
+        btnCameraTab.addEventListener('click', () => setTab('camera'));
+
+        // Upload handlers
+        uploadArea.addEventListener('click', () => imageFileInput.click());
+        
+        imageFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                processFile(file);
+            }
+        });
+
+        // Drag & Drop handlers
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('border-amber-500', 'bg-amber-950/10');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('border-amber-500', 'bg-amber-950/10');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('border-amber-500', 'bg-amber-950/10');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                processFile(file);
+            } else {
+                showToast("올바른 이미지 파일 형식이 아닙니다.", true);
+            }
+        });
+
+        function processFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedBase64 = e.target.result.split(',')[1];
+                imagePreview.src = e.target.result;
+                
+                // Hide inputs and show preview
+                uploadArea.classList.add('hidden');
+                cameraArea.classList.add('hidden');
+                btnUploadTab.classList.add('opacity-50', 'pointer-events-none');
+                btnCameraTab.classList.add('opacity-50', 'pointer-events-none');
+                previewArea.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Camera handlers
+        async function startCamera() {
+            webcamLoading.classList.remove('hidden');
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user' }, 
+                    audio: false 
+                });
+                webcamElement.srcObject = stream;
+                webcamElement.onloadedmetadata = () => {
+                    webcamLoading.classList.add('hidden');
+                };
+            } catch (err) {
+                console.error("Camera access failed:", err);
+                showToast("카메라 권한을 얻을 수 없거나 연결할 수 없습니다. 대신 사진 파일 업로드를 사용해주세요.", true);
+                setTab('upload');
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+        }
+
+        btnCapture.addEventListener('click', () => {
+            if (!stream) return;
+            
+            const context = cameraCanvas.getContext('2d');
+            cameraCanvas.width = webcamElement.videoWidth;
+            cameraCanvas.height = webcamElement.videoHeight;
+            
+            // Mirror flip during capture to match view
+            context.translate(cameraCanvas.width, 0);
+            context.scale(-1, 1);
+            context.drawImage(webcamElement, 0, 0, cameraCanvas.width, cameraCanvas.height);
+            context.setTransform(1, 0, 0, 1, 0, 0); // reset transform
+            
+            const dataUrl = cameraCanvas.toDataURL('image/jpeg');
+            selectedBase64 = dataUrl.split(',')[1];
+            imagePreview.src = dataUrl;
+
+            // Stop webcam and show preview
+            stopCamera();
+            cameraArea.classList.add('hidden');
+            btnUploadTab.classList.add('opacity-50', 'pointer-events-none');
+            btnCameraTab.classList.add('opacity-50', 'pointer-events-none');
+            previewArea.classList.remove('hidden');
+        });
+
+        // Reset inputs to start again
+        btnReset.addEventListener('click', () => {
+            selectedBase64 = null;
+            imagePreview.src = "";
+            imageFileInput.value = "";
+            previewArea.classList.add('hidden');
+            
+            btnUploadTab.classList.remove('opacity-50', 'pointer-events-none');
+            btnCameraTab.classList.remove('opacity-50', 'pointer-events-none');
+
+            setTab(currentTab);
+        });
+
+        // Trigger analysis with Gemini API
+        btnAnalyze.addEventListener('click', async () => {
+            if (!selectedBase64) {
+                showToast("분석할 사진을 등록해주세요.", true);
+                return;
+            }
+
+            // Show Loading state and cycle through witty loading comments
+            stateEmpty.classList.add('hidden');
+            stateResults.classList.add('hidden');
+            stateLoading.classList.remove('hidden');
+
+            const loadingPhrases = [
+                { title: "상학(相學) 비기 가동 중...", desc: "이목구비의 황금 비율과 우주의 기운을 조합하고 있습니다.", prog: 20 },
+                { title: "천간지지의 조화 판독 중...", desc: "얼굴형과 이마의 삼정(三停) 비율을 계측하고 있습니다.", prog: 45 },
+                { title: "안광(眼光) 및 코의 형상 감명 중...", desc: "재물운과 사회적 성취의 형상을 세밀히 탐독하는 중입니다.", prog: 70 },
+                { title: "천기누설의 명 조율 중...", desc: "우주의 혜안과 점괘를 종합하여 한 편의 보고서로 자아내고 있습니다.", prog: 90 }
+            ];
+
+            let phraseIndex = 0;
+            const phraseInterval = setInterval(() => {
+                if (phraseIndex < loadingPhrases.length) {
+                    loadingStatus.textContent = loadingPhrases[phraseIndex].title;
+                    loadingSub.textContent = loadingPhrases[phraseIndex].desc;
+                    loadingProgress.style.width = `${loadingPhrases[phraseIndex].prog}%`;
+                    phraseIndex++;
+                }
+            }, 1200);
+
+            try {
+                const analysisResult = await callGeminiAnalysis(selectedBase64);
+                clearInterval(phraseInterval);
+                loadingProgress.style.width = "100%";
+                
+                setTimeout(() => {
+                    displayResult(analysisResult);
+                }, 400);
+
+            } catch (err) {
+                clearInterval(phraseInterval);
+                console.error("Gemini API call failed:", err);
+                stateLoading.classList.add('hidden');
+                stateEmpty.classList.remove('hidden');
+                showToast("우주의 파동이 일치하지 않습니다. 잠시 후 다시 시도해 주세요.", true);
+            }
+        });
+
+        // Exponential backoff for API Call
+        async function callGeminiAnalysis(base64Image, retries = 5, delay = 1000) {
+            const systemPrompt = `
+당신은 동양 최고의 관상가(상학 전문가)이자 문장력이 매우 탁월한 선비입니다.
+전달받은 얼굴 사진을 기반으로, 마의상법(麻衣相法)과 현대적인 관점의 인물 해석을 결합하여 대단히 풍성하고 깊이 있으며 유쾌한 관상 결과를 한글로 도출해야 합니다.
+사용자의 얼굴 형상, 눈, 코, 입, 이마, 턱, 눈썹 등의 부위를 마치 실제로 마주하고 관찰하는 듯한 풍부한 묘사와 함께 상세한 분석을 제공해 주십시오.
+
+반드시 다음 형식의 JSON 객체 구조로 응답하십시오. (그 외의 부가 텍스트는 응답에 절대 포함하지 마십시오):
+{
+  "title": "여의주를 입에 문 청룡의 기상 (예시)",
+  "summary": "종합 관상 한눈에 요약 (한자 성어를 곁들여 문학적이고 깊이 있는 문장으로 작성해주세요. 최소 3~4문장 이상)",
+  "scores": {
+    "wealth": 85,
+    "love": 78,
+    "career": 92,
+    "health": 80
+  },
+  "features": [
+    {
+      "part": "이마 (상정)",
+      "desc": "이마의 너비, 굴곡, 기운에 대해 설명하며, 선천적인 복과 초년운에 빗대어 분석해줍니다. 수려함이나 굳건함을 고풍스런 어휘로 작성하십시오."
+    },
+    {
+      "part": "눈과 눈썹",
+      "desc": "안광(眼光), 눈꼬리, 눈썹의 형상이 나타내는 성격과 사람을 대하는 처세술, 대인 관계의 깊이를 설명합니다."
+    },
+    {
+      "part": "코 (중정)",
+      "desc": "코의 콧날, 콧방울, 코끝의 형상은 곧 재물운과 권력을 의미합니다. 이와 결부하여 금전적인 운과 축적의 기운을 서술합니다."
+    },
+    {
+      "part": "입과 입술",
+      "desc": "입술의 두께, 구각(입꼬리), 치아의 기운 등을 통해 언어와 표현력, 수려한 표현의 기회, 말년의 운을 분석합니다."
+    },
+    {
+      "part": "턱과 귀 (하정)",
+      "desc": "턱선의 형태, 귓볼의 둥금 등을 기반으로 말년운, 지지해주는 사람들의 기운(인덕), 끈기 등에 대해 논해줍니다."
+    }
+  ],
+  "advice": "운명을 개척하고 마음의 거울을 맑게 닦을 수 있도록 해주는 격조 높은 동양 철학적 조언 (최소 2줄 이상)"
+}
+            `;
+
+            const userPrompt = "제공된 얼굴 이미지를 면밀히 상학적으로 관찰하고 분석하여 상세한 관상 점괘를 지어주십시오.";
+
+            const payload = {
+                contents: [
+                    {
+                        parts: [
+                            { text: userPrompt },
+                            {
+                                inlineData: {
+                                    mimeType: "image/png",
+                                    data: base64Image
+                                }
+                            }
+                        ]
+                    }
+                ],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING" },
+                            summary: { type: "STRING" },
+                            scores: {
+                                type: "OBJECT",
+                                properties: {
+                                    wealth: { type: "INTEGER" },
+                                    love: { type: "INTEGER" },
+                                    career: { type: "INTEGER" },
+                                    health: { type: "INTEGER" }
+                                },
+                                required: ["wealth", "love", "career", "health"]
+                            },
+                            features: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        part: { type: "STRING" },
+                                        desc: { type: "STRING" }
+                                    },
+                                    required: ["part", "desc"]
+                                }
+                            },
+                            advice: { type: "STRING" }
+                        },
+                        required: ["title", "summary", "scores", "features", "advice"]
+                    }
+                }
+            };
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!textResponse) {
+                        throw new Error("No response text found");
+                    }
+
+                    return JSON.parse(textResponse);
+
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    const wait = delay * Math.pow(2, i);
+                    await new Promise(resolve => setTimeout(resolve, wait));
+                }
+            }
+        }
+
+        // Render response data onto UI
+        function displayResult(result) {
+            stateLoading.classList.add('hidden');
+            stateResults.classList.remove('hidden');
+
+            resultTitle.innerHTML = `<span class="sans-font text-amber-500 font-normal">격국:</span> ${result.title}`;
+            resultSummary.textContent = result.summary;
+
+            // Scores
+            luckWealth.textContent = result.scores.wealth || 0;
+            luckLove.textContent = result.scores.love || 0;
+            luckCareer.textContent = result.scores.career || 0;
+            luckHealth.textContent = result.scores.health || 0;
+
+            // Render facial feature breakdowns
+            facialFeaturesContainer.innerHTML = "";
+            if (result.features && Array.isArray(result.features)) {
+                result.features.forEach((feat, index) => {
+                    const featDiv = document.createElement('div');
+                    featDiv.className = "border-b border-gray-800/60 last:border-0 pb-4 last:pb-0";
+                    featDiv.innerHTML = `
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                            <span class="font-bold text-amber-300 text-sm md:text-base">${feat.part}</span>
+                        </div>
+                        <p class="text-xs md:text-sm text-gray-300 leading-relaxed pl-4 sans-font">${feat.desc}</p>
+                    `;
+                    facialFeaturesContainer.appendChild(featDiv);
+                });
+            }
+
+            resultAdvice.innerHTML = `“ ${result.advice} ”`;
+            showToast("신성한 혜안의 분석이 마침내 무르익었습니다!");
+        }
+
+        // Copy Result to Clipboard
+        btnCopy.addEventListener('click', () => {
+            const scoresText = `재물: ${luckWealth.textContent}점 | 애정: ${luckLove.textContent}점 | 직업: ${luckCareer.textContent}점 | 수명건강: ${luckHealth.textContent}점`;
+            const summary = resultSummary.textContent;
+            const titleText = resultTitle.textContent;
+            
+            const fullText = `[AI 천기누설 관상 감정 결과]\n\n🏆 관상격: ${titleText}\n\n📊 운세 지표:\n${scoresText}\n\n📖 종합 감정:\n${summary}\n\n💡 명심보감:\n${resultAdvice.textContent}\n\n#AI관상 #천기누설 #재미로보는관상`;
+
+            // Copy utilizing fallback method
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = fullText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("분석 결과가 클립보드에 정성스레 복사되었습니다!");
+                } else {
+                    showToast("복사에 실패했습니다.", true);
+                }
+            } catch (err) {
+                showToast("오류가 발생했습니다.", true);
+            }
+            
+            document.body.removeChild(tempTextArea);
+        });
+
+        // Retry Action
+        btnRetry.addEventListener('click', () => {
+            stateResults.classList.add('hidden');
+            stateEmpty.classList.remove('hidden');
+            
+            // Clean fields
+            selectedBase64 = null;
+            imagePreview.src = "";
+            imageFileInput.value = "";
+            previewArea.classList.add('hidden');
+            
+            btnUploadTab.classList.remove('opacity-50', 'pointer-events-none');
+            btnCameraTab.classList.remove('opacity-50', 'pointer-events-none');
+
+            setTab('upload');
+        });
+
+        // Document pre-flight load
+        window.onload = function() {
+            setTab('upload');
+        };
+    </script>
+</body>
+</html>
